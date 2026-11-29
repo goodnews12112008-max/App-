@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Owner profile and agency application preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "agencyName": { "type": "string" },
+        "defaultCountry": { "type": "string" },
+        "defaultCurrency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "timeZone": { "type": "string" },
+        "dateFormat": { "type": "string" },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "companionName": { "type": "string" },
+        "recordsManagerName": { "type": "string" },
+        "showDashboardFinancials": { "type": "boolean" },
+        "showFollowUpReminders": { "type": "boolean" },
+        "requireDestructiveConfirmations": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "agencyName", "defaultCountry", "defaultCurrency", "themeMode", "createdAt", "updatedAt"]
+    },
+    "AgencyCounter": {
+      "title": "AgencyCounter",
+      "description": "Atomic sequential numbering counters for leads, clients, and projects.",
+      "type": "object",
+      "properties": {
+        "lastLeadNumber": { "type": "integer" },
+        "lastClientNumber": { "type": "integer" },
+        "lastProjectNumber": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lastLeadNumber", "lastClientNumber", "lastProjectNumber", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Outreach lead entered manually after initial contact.",
+      "type": "object",
+      "properties": {
+        "leadNumber": { "type": "integer" },
+        "businessName": { "type": "string" },
+        "mapsLink": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "normalizedPhone": { "type": "string" },
+        "category": { "type": "string" },
+        "services": { "type": "string" },
+        "location": { "type": "string" },
+        "notes": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["CONTACTED", "AWAITING_RESPONSE", "RESPONDED", "INTERESTED", "REQUESTED_PRICING", "NEGOTIATING", "AWAITING_PAYMENT", "WON", "LOST", "NOT_INTERESTED", "FOLLOW_UP_REQUIRED"]
+        },
+        "latestUpdate": { "type": "string" },
+        "followUpDateMillis": { "type": "integer" },
+        "convertedClientId": { "type": "string" },
+        "convertedClientNumber": { "type": "integer" },
+        "archived": { "type": "boolean" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["leadNumber", "businessName", "phoneNumber", "normalizedPhone", "status", "archived", "testData", "createdAt", "updatedAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Confirmed client converted from a lead or created with explicit confirmation.",
+      "type": "object",
+      "properties": {
+        "clientNumber": { "type": "integer" },
+        "originalLeadId": { "type": "string" },
+        "originalLeadNumber": { "type": "integer" },
+        "businessName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "normalizedPhone": { "type": "string" },
+        "country": { "type": "string" },
+        "currency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "agreedPriceMinor": { "type": "integer" },
+        "paymentArrangement": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PAUSED", "COMPLETED", "ARCHIVED"] },
+        "conversionDateMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientNumber", "businessName", "phoneNumber", "normalizedPhone", "country", "currency", "agreedPriceMinor", "status", "conversionDateMillis", "archived", "testData", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Website development project linked to a client.",
+      "type": "object",
+      "properties": {
+        "projectNumber": { "type": "integer" },
+        "clientId": { "type": "string" },
+        "clientNumber": { "type": "integer" },
+        "clientBusinessName": { "type": "string" },
+        "title": { "type": "string" },
+        "requirements": { "type": "string" },
+        "currency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "agreedPriceMinor": { "type": "integer" },
+        "startDateMillis": { "type": "integer" },
+        "targetCompletionDateMillis": { "type": "integer" },
+        "stage": {
+          "type": "string",
+          "enum": ["AWAITING_PAYMENT", "AWAITING_MATERIALS", "PROJECT_STARTED", "IN_DEVELOPMENT", "INTERNAL_TESTING", "CLIENT_REVIEW", "REVISIONS", "READY_FOR_DELIVERY", "DELIVERED", "MAINTENANCE"]
+        },
+        "websiteUrl": { "type": "string" },
+        "developmentNotes": { "type": "string" },
+        "revisionHistory": { "type": "string" },
+        "deliveryNotes": { "type": "string" },
+        "deliveredAtMillis": { "type": "integer" },
+        "archived": { "type": "boolean" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectNumber", "clientId", "clientNumber", "clientBusinessName", "title", "currency", "agreedPriceMinor", "stage", "archived", "testData", "createdAt", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Immutable financial transaction record for deposits, payments, refunds, and adjustments.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string" },
+        "clientNumber": { "type": "integer" },
+        "clientBusinessName": { "type": "string" },
+        "projectId": { "type": "string" },
+        "projectNumber": { "type": "integer" },
+        "transactionType": { "type": "string", "enum": ["DEPOSIT", "ADDITIONAL_PAYMENT", "REFUND", "ADJUSTMENT_CREDIT", "ADJUSTMENT_DEBIT"] },
+        "currency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "amountMinor": { "type": "integer" },
+        "paymentDateMillis": { "type": "integer" },
+        "description": { "type": "string" },
+        "confirmed": { "type": "boolean" },
+        "reversed": { "type": "boolean" },
+        "reversalReason": { "type": "string" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientNumber", "clientBusinessName", "transactionType", "currency", "amountMinor", "paymentDateMillis", "description", "confirmed", "reversed", "testData", "createdAt", "updatedAt"]
+    },
+    "FollowUp": {
+      "title": "FollowUp",
+      "description": "Scheduled follow-up linked to a lead or client.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["LEAD", "CLIENT"] },
+        "targetId": { "type": "string" },
+        "targetNumber": { "type": "integer" },
+        "targetName": { "type": "string" },
+        "scheduledDateMillis": { "type": "integer" },
+        "purpose": { "type": "string" },
+        "notes": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "completedAtMillis": { "type": "integer" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetNumber", "targetName", "scheduledDateMillis", "purpose", "completed", "testData", "createdAt", "updatedAt"]
+    },
+    "MessageTemplate": {
+      "title": "MessageTemplate",
+      "description": "Approved agency outreach and client message template.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["FIRST_CONTACT", "FOLLOW_UP", "PRICING", "OBJECTIONS", "NEGOTIATION", "PAYMENT", "CLIENT_UPDATES", "PROJECT_DELIVERY"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "title", "body", "createdAt", "updatedAt"]
+    },
+    "RejectedProspect": {
+      "title": "RejectedProspect",
+      "description": "Separate register of rejected prospects excluded from active leads.",
+      "type": "object",
+      "properties": {
+        "businessName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "normalizedPhone": { "type": "string" },
+        "mapsLink": { "type": "string" },
+        "reason": { "type": "string", "enum": ["ALREADY_HAS_WEBSITE", "DUPLICATE", "WRONG_NUMBER", "NOT_INTERESTED", "OUTSIDE_TARGET_MARKET", "OTHER"] },
+        "notes": { "type": "string" },
+        "originalLeadNumber": { "type": "integer" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessName", "reason", "testData", "createdAt", "updatedAt"]
+    },
+    "DomainHostingRecord": {
+      "title": "DomainHostingRecord",
+      "description": "Domain and hosting tracking record with renewal reminders.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string" },
+        "clientNumber": { "type": "integer" },
+        "clientBusinessName": { "type": "string" },
+        "domainName": { "type": "string" },
+        "domainProvider": { "type": "string" },
+        "domainRenewalDateMillis": { "type": "integer" },
+        "hostingProvider": { "type": "string" },
+        "hostingExpiryDateMillis": { "type": "integer" },
+        "hostingCostMinor": { "type": "integer" },
+        "hostingCurrency": { "type": "string", "enum": ["NGN", "USD", "GBP", "EUR"] },
+        "managementArrangement": { "type": "string" },
+        "notes": { "type": "string" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["domainName", "hostingCostMinor", "hostingCurrency", "testData", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only business activity and financial audit log.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "entityNumber": { "type": "integer" },
+        "entityLabel": { "type": "string" },
+        "summary": { "type": "string" },
+        "previousValue": { "type": "string" },
+        "newValue": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "occurredAtMillis": { "type": "integer" },
+        "testData": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "entityType", "summary", "actorUid", "occurredAtMillis", "testData", "createdAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Assistant conversation thread separated by assistant role.",
+      "type": "object",
+      "properties": {
+        "assistantRole": { "type": "string", "enum": ["COMPANION", "RECORDS_MANAGER"] },
+        "title": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assistantRole", "title", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside an assistant chat thread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string" },
+        "assistantRole": { "type": "string", "enum": ["COMPANION", "RECORDS_MANAGER"] },
+        "sender": { "type": "string", "enum": ["USER", "ASSISTANT", "SYSTEM_ERROR"] },
+        "text": { "type": "string" },
+        "timestampMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "assistantRole", "sender", "text", "timestampMillis", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Owner profile and settings document."
+    },
+    "/users/{userId}/counters/{counterId}": {
+      "schema": { "$ref": "#/entities/AgencyCounter" },
+      "description": "Atomic sequential counter document (agency)."
+    },
+    "/users/{userId}/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Manual outreach leads."
+    },
+    "/users/{userId}/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/Client" },
+      "description": "Confirmed agency clients."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Website development projects."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Client payment and refund ledger."
+    },
+    "/users/{userId}/followUps/{followUpId}": {
+      "schema": { "$ref": "#/entities/FollowUp" },
+      "description": "Scheduled follow-ups."
+    },
+    "/users/{userId}/messageTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/MessageTemplate" },
+      "description": "Approved message templates."
+    },
+    "/users/{userId}/rejectedProspects/{prospectId}": {
+      "schema": { "$ref": "#/entities/RejectedProspect" },
+      "description": "Rejected prospect register."
+    },
+    "/users/{userId}/domainsHosting/{recordId}": {
+      "schema": { "$ref": "#/entities/DomainHostingRecord" },
+      "description": "Domain and hosting renewal records."
+    },
+    "/users/{userId}/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only business activity audit log."
+    },
+    "/users/{userId}/chatThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Assistant chat threads."
+    },
+    "/users/{userId}/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside an assistant chat thread."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Agency Manager",
+  "description": "Precision business management app for website development agencies with sequential numbering, lead/client/project tracking, multi-currency financials, audit history, and dual AI assistants.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

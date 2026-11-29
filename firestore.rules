@@ -1,0 +1,542 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCurrency(val) {
+      return val is string && val in ['NGN', 'USD', 'GBP', 'EUR'];
+    }
+
+    function isValidTimestampField(val) {
+      return val is timestamp && val <= request.time;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.userId == userId &&
+        data.agencyName is string && data.agencyName.size() >= 1 && data.agencyName.size() <= 100 &&
+        data.defaultCountry is string && data.defaultCountry.size() >= 1 && data.defaultCountry.size() <= 80 &&
+        isValidCurrency(data.defaultCurrency) &&
+        data.themeMode is string && data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+        (!('timeZone' in data) || (data.timeZone is string && data.timeZone.size() <= 80)) &&
+        (!('dateFormat' in data) || (data.dateFormat is string && data.dateFormat.size() <= 30)) &&
+        (!('companionName' in data) || (data.companionName is string && data.companionName.size() >= 1 && data.companionName.size() <= 60)) &&
+        (!('recordsManagerName' in data) || (data.recordsManagerName is string && data.recordsManagerName.size() >= 1 && data.recordsManagerName.size() <= 60)) &&
+        (!('showDashboardFinancials' in data) || data.showDashboardFinancials is bool) &&
+        (!('showFollowUpReminders' in data) || data.showFollowUpReminders is bool) &&
+        (!('requireDestructiveConfirmations' in data) || data.requireDestructiveConfirmations is bool);
+    }
+
+    function isValidCounter(data) {
+      return data.lastLeadNumber is int && data.lastLeadNumber >= 0 &&
+        data.lastClientNumber is int && data.lastClientNumber >= 0 &&
+        data.lastProjectNumber is int && data.lastProjectNumber >= 0;
+    }
+
+    function isValidLead(data) {
+      return data.leadNumber is int && data.leadNumber >= 1 &&
+        data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 1 && data.phoneNumber.size() <= 40 &&
+        data.normalizedPhone is string && data.normalizedPhone.size() >= 1 && data.normalizedPhone.size() <= 40 &&
+        data.status is string && data.status in [
+          'CONTACTED', 'AWAITING_RESPONSE', 'RESPONDED', 'INTERESTED',
+          'REQUESTED_PRICING', 'NEGOTIATING', 'AWAITING_PAYMENT',
+          'WON', 'LOST', 'NOT_INTERESTED', 'FOLLOW_UP_REQUIRED'
+        ] &&
+        data.archived is bool &&
+        data.testData is bool &&
+        (!('mapsLink' in data) || (data.mapsLink is string && data.mapsLink.size() <= 500)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 100)) &&
+        (!('services' in data) || (data.services is string && data.services.size() <= 300)) &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 200)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 4000)) &&
+        (!('latestUpdate' in data) || (data.latestUpdate is string && data.latestUpdate.size() <= 1000)) &&
+        (!('followUpDateMillis' in data) || data.followUpDateMillis is int) &&
+        (!('convertedClientId' in data) || (data.convertedClientId is string && data.convertedClientId.size() <= 128)) &&
+        (!('convertedClientNumber' in data) || (data.convertedClientNumber is int && data.convertedClientNumber >= 1));
+    }
+
+    function isValidClient(data) {
+      return data.clientNumber is int && data.clientNumber >= 1 &&
+        data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160 &&
+        data.phoneNumber is string && data.phoneNumber.size() >= 1 && data.phoneNumber.size() <= 40 &&
+        data.normalizedPhone is string && data.normalizedPhone.size() >= 1 && data.normalizedPhone.size() <= 40 &&
+        data.country is string && data.country.size() >= 1 && data.country.size() <= 80 &&
+        isValidCurrency(data.currency) &&
+        data.agreedPriceMinor is int && data.agreedPriceMinor >= 0 &&
+        data.status is string && data.status in ['ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED'] &&
+        data.conversionDateMillis is int && data.conversionDateMillis >= 0 &&
+        data.archived is bool &&
+        data.testData is bool &&
+        (!('originalLeadId' in data) || (data.originalLeadId is string && data.originalLeadId.size() <= 128)) &&
+        (!('originalLeadNumber' in data) || (data.originalLeadNumber is int && data.originalLeadNumber >= 1)) &&
+        (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 120)) &&
+        (!('paymentArrangement' in data) || (data.paymentArrangement is string && data.paymentArrangement.size() <= 500)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 4000));
+    }
+
+    function isValidProject(data) {
+      return data.projectNumber is int && data.projectNumber >= 1 &&
+        data.clientId is string && isValidId(data.clientId) &&
+        data.clientNumber is int && data.clientNumber >= 1 &&
+        data.clientBusinessName is string && data.clientBusinessName.size() >= 1 && data.clientBusinessName.size() <= 160 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        isValidCurrency(data.currency) &&
+        data.agreedPriceMinor is int && data.agreedPriceMinor >= 0 &&
+        data.stage is string && data.stage in [
+          'AWAITING_PAYMENT', 'AWAITING_MATERIALS', 'PROJECT_STARTED', 'IN_DEVELOPMENT',
+          'INTERNAL_TESTING', 'CLIENT_REVIEW', 'REVISIONS', 'READY_FOR_DELIVERY',
+          'DELIVERED', 'MAINTENANCE'
+        ] &&
+        data.archived is bool &&
+        data.testData is bool &&
+        (!('requirements' in data) || (data.requirements is string && data.requirements.size() <= 4000)) &&
+        (!('startDateMillis' in data) || data.startDateMillis is int) &&
+        (!('targetCompletionDateMillis' in data) || data.targetCompletionDateMillis is int) &&
+        (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 500)) &&
+        (!('developmentNotes' in data) || (data.developmentNotes is string && data.developmentNotes.size() <= 4000)) &&
+        (!('revisionHistory' in data) || (data.revisionHistory is string && data.revisionHistory.size() <= 4000)) &&
+        (!('deliveryNotes' in data) || (data.deliveryNotes is string && data.deliveryNotes.size() <= 4000)) &&
+        (!('deliveredAtMillis' in data) || data.deliveredAtMillis is int);
+    }
+
+    function isValidPayment(data) {
+      return data.clientId is string && isValidId(data.clientId) &&
+        data.clientNumber is int && data.clientNumber >= 1 &&
+        data.clientBusinessName is string && data.clientBusinessName.size() >= 1 && data.clientBusinessName.size() <= 160 &&
+        data.transactionType is string && data.transactionType in [
+          'DEPOSIT', 'ADDITIONAL_PAYMENT', 'REFUND', 'ADJUSTMENT_CREDIT', 'ADJUSTMENT_DEBIT'
+        ] &&
+        isValidCurrency(data.currency) &&
+        data.amountMinor is int && data.amountMinor > 0 &&
+        data.paymentDateMillis is int && data.paymentDateMillis >= 0 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+        data.confirmed is bool &&
+        data.reversed is bool &&
+        data.testData is bool &&
+        (!('projectId' in data) || (data.projectId is string && data.projectId.size() <= 128)) &&
+        (!('projectNumber' in data) || (data.projectNumber is int && data.projectNumber >= 1)) &&
+        (!('reversalReason' in data) || (data.reversalReason is string && data.reversalReason.size() <= 500));
+    }
+
+    function isValidFollowUp(data) {
+      return data.targetType is string && data.targetType in ['LEAD', 'CLIENT'] &&
+        data.targetId is string && isValidId(data.targetId) &&
+        data.targetNumber is int && data.targetNumber >= 1 &&
+        data.targetName is string && data.targetName.size() >= 1 && data.targetName.size() <= 160 &&
+        data.scheduledDateMillis is int && data.scheduledDateMillis >= 0 &&
+        data.purpose is string && data.purpose.size() >= 1 && data.purpose.size() <= 300 &&
+        data.completed is bool &&
+        data.testData is bool &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('completedAtMillis' in data) || data.completedAtMillis is int);
+    }
+
+    function isValidMessageTemplate(data) {
+      return data.category is string && data.category in [
+          'FIRST_CONTACT', 'FOLLOW_UP', 'PRICING', 'OBJECTIONS',
+          'NEGOTIATION', 'PAYMENT', 'CLIENT_UPDATES', 'PROJECT_DELIVERY'
+        ] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 4000;
+    }
+
+    function isValidRejectedProspect(data) {
+      return data.businessName is string && data.businessName.size() >= 1 && data.businessName.size() <= 160 &&
+        data.reason is string && data.reason in [
+          'ALREADY_HAS_WEBSITE', 'DUPLICATE', 'WRONG_NUMBER',
+          'NOT_INTERESTED', 'OUTSIDE_TARGET_MARKET', 'OTHER'
+        ] &&
+        data.testData is bool &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 40)) &&
+        (!('normalizedPhone' in data) || (data.normalizedPhone is string && data.normalizedPhone.size() <= 40)) &&
+        (!('mapsLink' in data) || (data.mapsLink is string && data.mapsLink.size() <= 500)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('originalLeadNumber' in data) || (data.originalLeadNumber is int && data.originalLeadNumber >= 1));
+    }
+
+    function isValidDomainHosting(data) {
+      return data.domainName is string && data.domainName.size() >= 1 && data.domainName.size() <= 255 &&
+        data.hostingCostMinor is int && data.hostingCostMinor >= 0 &&
+        isValidCurrency(data.hostingCurrency) &&
+        data.testData is bool &&
+        (!('clientId' in data) || (data.clientId is string && data.clientId.size() <= 128)) &&
+        (!('clientNumber' in data) || (data.clientNumber is int && data.clientNumber >= 1)) &&
+        (!('clientBusinessName' in data) || (data.clientBusinessName is string && data.clientBusinessName.size() <= 160)) &&
+        (!('domainProvider' in data) || (data.domainProvider is string && data.domainProvider.size() <= 120)) &&
+        (!('domainRenewalDateMillis' in data) || data.domainRenewalDateMillis is int) &&
+        (!('hostingProvider' in data) || (data.hostingProvider is string && data.hostingProvider.size() <= 120)) &&
+        (!('hostingExpiryDateMillis' in data) || data.hostingExpiryDateMillis is int) &&
+        (!('managementArrangement' in data) || (data.managementArrangement is string && data.managementArrangement.size() <= 500)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000));
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.action is string && data.action.size() >= 1 && data.action.size() <= 100 &&
+        data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 60 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1000 &&
+        data.actorUid == userId &&
+        data.occurredAtMillis is int && data.occurredAtMillis >= 0 &&
+        data.testData is bool &&
+        (!('entityId' in data) || (data.entityId is string && data.entityId.size() <= 128)) &&
+        (!('entityNumber' in data) || (data.entityNumber is int && data.entityNumber >= 1)) &&
+        (!('entityLabel' in data) || (data.entityLabel is string && data.entityLabel.size() <= 200)) &&
+        (!('previousValue' in data) || (data.previousValue is string && data.previousValue.size() <= 1000)) &&
+        (!('newValue' in data) || (data.newValue is string && data.newValue.size() <= 1000)) &&
+        (!('actorEmail' in data) || (data.actorEmail is string && data.actorEmail.size() <= 150));
+    }
+
+    function isValidChatThread(data) {
+      return data.assistantRole is string && data.assistantRole in ['COMPANION', 'RECORDS_MANAGER'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        (!('lastMessagePreview' in data) || (data.lastMessagePreview is string && data.lastMessagePreview.size() <= 200));
+    }
+
+    function isValidChatMessage(data, threadId) {
+      return data.threadId == threadId &&
+        data.assistantRole is string && data.assistantRole in ['COMPANION', 'RECORDS_MANAGER'] &&
+        data.sender is string && data.sender in ['USER', 'ASSISTANT', 'SYSTEM_ERROR'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 12000 &&
+        data.timestampMillis is int && data.timestampMillis >= 0;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'agencyName', 'defaultCountry', 'defaultCurrency', 'themeMode', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'email', 'agencyName', 'defaultCountry', 'defaultCurrency',
+          'timeZone', 'dateFormat', 'themeMode', 'companionName', 'recordsManagerName',
+          'showDashboardFinancials', 'showFollowUpReminders', 'requireDestructiveConfirmations',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidTimestampField(incoming().createdAt) &&
+        isValidTimestampField(incoming().updatedAt) &&
+        isValidUserSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        isValidTimestampField(incoming().updatedAt) &&
+        isValidUserSettings(incoming(), userId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'agencyName', 'defaultCountry', 'defaultCurrency',
+          'timeZone', 'dateFormat', 'themeMode', 'companionName', 'recordsManagerName',
+          'showDashboardFinancials', 'showFollowUpReminders', 'requireDestructiveConfirmations',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      match /counters/{counterId} {
+        allow get: if isOwner(userId) && counterId == 'agency';
+        allow list: if false;
+        allow create: if isOwner(userId) && counterId == 'agency' &&
+          incoming().keys().hasAll(['lastLeadNumber', 'lastClientNumber', 'lastProjectNumber', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['lastLeadNumber', 'lastClientNumber', 'lastProjectNumber', 'createdAt', 'updatedAt']) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidCounter(incoming());
+        allow update: if isOwner(userId) && counterId == 'agency' &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidCounter(incoming()) &&
+          incoming().lastLeadNumber >= existing().lastLeadNumber &&
+          incoming().lastClientNumber >= existing().lastClientNumber &&
+          incoming().lastProjectNumber >= existing().lastProjectNumber &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['lastLeadNumber', 'lastClientNumber', 'lastProjectNumber', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /leads/{leadId} {
+        allow get: if isOwner(userId) && isValidId(leadId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(leadId) &&
+          incoming().keys().hasAll(['leadNumber', 'businessName', 'phoneNumber', 'normalizedPhone', 'status', 'archived', 'testData', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly([
+            'leadNumber', 'businessName', 'mapsLink', 'phoneNumber', 'normalizedPhone',
+            'category', 'services', 'location', 'notes', 'status', 'latestUpdate',
+            'followUpDateMillis', 'convertedClientId', 'convertedClientNumber',
+            'archived', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidLead(incoming());
+        allow update: if isOwner(userId) && isValidId(leadId) &&
+          incoming().leadNumber == existing().leadNumber &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidLead(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'mapsLink', 'phoneNumber', 'normalizedPhone',
+            'category', 'services', 'location', 'notes', 'status', 'latestUpdate',
+            'followUpDateMillis', 'convertedClientId', 'convertedClientNumber',
+            'archived', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(leadId) && existing().testData == true;
+      }
+
+      match /clients/{clientId} {
+        allow get: if isOwner(userId) && isValidId(clientId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(clientId) &&
+          incoming().keys().hasAll([
+            'clientNumber', 'businessName', 'phoneNumber', 'normalizedPhone', 'country',
+            'currency', 'agreedPriceMinor', 'status', 'conversionDateMillis',
+            'archived', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'clientNumber', 'originalLeadId', 'originalLeadNumber', 'businessName',
+            'contactName', 'phoneNumber', 'normalizedPhone', 'country', 'currency',
+            'agreedPriceMinor', 'paymentArrangement', 'status', 'conversionDateMillis',
+            'notes', 'archived', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidClient(incoming());
+        allow update: if isOwner(userId) && isValidId(clientId) &&
+          incoming().clientNumber == existing().clientNumber &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidClient(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'contactName', 'phoneNumber', 'normalizedPhone',
+            'country', 'currency', 'agreedPriceMinor', 'paymentArrangement',
+            'status', 'notes', 'archived', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(clientId) && existing().testData == true;
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(projectId) &&
+          incoming().keys().hasAll([
+            'projectNumber', 'clientId', 'clientNumber', 'clientBusinessName',
+            'title', 'currency', 'agreedPriceMinor', 'stage', 'archived', 'testData',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'projectNumber', 'clientId', 'clientNumber', 'clientBusinessName',
+            'title', 'requirements', 'currency', 'agreedPriceMinor',
+            'startDateMillis', 'targetCompletionDateMillis', 'stage',
+            'websiteUrl', 'developmentNotes', 'revisionHistory', 'deliveryNotes',
+            'deliveredAtMillis', 'archived', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidProject(incoming());
+        allow update: if isOwner(userId) && isValidId(projectId) &&
+          incoming().projectNumber == existing().projectNumber &&
+          incoming().clientId == existing().clientId &&
+          incoming().clientNumber == existing().clientNumber &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidProject(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'clientBusinessName', 'title', 'requirements', 'currency', 'agreedPriceMinor',
+            'startDateMillis', 'targetCompletionDateMillis', 'stage',
+            'websiteUrl', 'developmentNotes', 'revisionHistory', 'deliveryNotes',
+            'deliveredAtMillis', 'archived', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(projectId) && existing().testData == true;
+      }
+
+      match /payments/{paymentId} {
+        allow get: if isOwner(userId) && isValidId(paymentId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(paymentId) &&
+          incoming().keys().hasAll([
+            'clientId', 'clientNumber', 'clientBusinessName', 'transactionType',
+            'currency', 'amountMinor', 'paymentDateMillis', 'description',
+            'confirmed', 'reversed', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'clientId', 'clientNumber', 'clientBusinessName', 'projectId', 'projectNumber',
+            'transactionType', 'currency', 'amountMinor', 'paymentDateMillis', 'description',
+            'confirmed', 'reversed', 'reversalReason', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidPayment(incoming());
+        allow update: if isOwner(userId) && isValidId(paymentId) &&
+          incoming().clientId == existing().clientId &&
+          incoming().clientNumber == existing().clientNumber &&
+          incoming().transactionType == existing().transactionType &&
+          incoming().currency == existing().currency &&
+          incoming().amountMinor == existing().amountMinor &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidPayment(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'reversed', 'reversalReason', 'description', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(paymentId) && existing().testData == true;
+      }
+
+      match /followUps/{followUpId} {
+        allow get: if isOwner(userId) && isValidId(followUpId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(followUpId) &&
+          incoming().keys().hasAll([
+            'targetType', 'targetId', 'targetNumber', 'targetName',
+            'scheduledDateMillis', 'purpose', 'completed', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'targetType', 'targetId', 'targetNumber', 'targetName',
+            'scheduledDateMillis', 'purpose', 'notes', 'completed', 'completedAtMillis',
+            'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidFollowUp(incoming());
+        allow update: if isOwner(userId) && isValidId(followUpId) &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidFollowUp(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'scheduledDateMillis', 'purpose', 'notes', 'completed', 'completedAtMillis', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(followUpId) && existing().testData == true;
+      }
+
+      match /messageTemplates/{templateId} {
+        allow get: if isOwner(userId) && isValidId(templateId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(templateId) &&
+          incoming().keys().hasAll(['category', 'title', 'body', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['category', 'title', 'body', 'createdAt', 'updatedAt']) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidMessageTemplate(incoming());
+        allow update: if isOwner(userId) && isValidId(templateId) &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidMessageTemplate(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'body', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(templateId);
+      }
+
+      match /rejectedProspects/{prospectId} {
+        allow get: if isOwner(userId) && isValidId(prospectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(prospectId) &&
+          incoming().keys().hasAll(['businessName', 'reason', 'testData', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly([
+            'businessName', 'phoneNumber', 'normalizedPhone', 'mapsLink',
+            'reason', 'notes', 'originalLeadNumber', 'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidRejectedProspect(incoming());
+        allow update: if isOwner(userId) && isValidId(prospectId) &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidRejectedProspect(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'businessName', 'phoneNumber', 'normalizedPhone', 'mapsLink', 'reason', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(prospectId) && existing().testData == true;
+      }
+
+      match /domainsHosting/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+          incoming().keys().hasAll(['domainName', 'hostingCostMinor', 'hostingCurrency', 'testData', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly([
+            'clientId', 'clientNumber', 'clientBusinessName', 'domainName', 'domainProvider',
+            'domainRenewalDateMillis', 'hostingProvider', 'hostingExpiryDateMillis',
+            'hostingCostMinor', 'hostingCurrency', 'managementArrangement', 'notes',
+            'testData', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidDomainHosting(incoming());
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidDomainHosting(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'clientId', 'clientNumber', 'clientBusinessName', 'domainName', 'domainProvider',
+            'domainRenewalDateMillis', 'hostingProvider', 'hostingExpiryDateMillis',
+            'hostingCostMinor', 'hostingCurrency', 'managementArrangement', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(recordId) && existing().testData == true;
+      }
+
+      match /activityLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+          incoming().keys().hasAll(['action', 'entityType', 'summary', 'actorUid', 'occurredAtMillis', 'testData', 'createdAt']) &&
+          incoming().keys().hasOnly([
+            'action', 'entityType', 'entityId', 'entityNumber', 'entityLabel',
+            'summary', 'previousValue', 'newValue', 'actorEmail', 'actorUid',
+            'occurredAtMillis', 'testData', 'createdAt'
+          ]) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidActivityLog(incoming(), userId);
+        // Append-only audit log: updates are never allowed; only testData logs can be purged.
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId) && existing().testData == true;
+      }
+
+      match /chatThreads/{threadId} {
+        allow get: if isOwner(userId) && isValidId(threadId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(threadId) &&
+          incoming().keys().hasAll(['assistantRole', 'title', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['assistantRole', 'title', 'lastMessagePreview', 'createdAt', 'updatedAt']) &&
+          isValidTimestampField(incoming().createdAt) &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidChatThread(incoming());
+        allow update: if isOwner(userId) && isValidId(threadId) &&
+          incoming().assistantRole == existing().assistantRole &&
+          incoming().createdAt == existing().createdAt &&
+          isValidTimestampField(incoming().updatedAt) &&
+          isValidChatThread(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'lastMessagePreview', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(threadId);
+
+        match /messages/{messageId} {
+          allow get: if isOwner(userId) && isValidId(threadId) && isValidId(messageId);
+          allow list: if isOwner(userId) && isValidId(threadId);
+          allow create: if isOwner(userId) && isValidId(threadId) && isValidId(messageId) &&
+            incoming().keys().hasAll(['threadId', 'assistantRole', 'sender', 'text', 'timestampMillis', 'createdAt']) &&
+            incoming().keys().hasOnly(['threadId', 'assistantRole', 'sender', 'text', 'timestampMillis', 'createdAt']) &&
+            isValidTimestampField(incoming().createdAt) &&
+            isValidChatMessage(incoming(), threadId);
+          allow update: if false;
+          allow delete: if isOwner(userId) && isValidId(threadId) && isValidId(messageId);
+        }
+      }
+    }
+  }
+}

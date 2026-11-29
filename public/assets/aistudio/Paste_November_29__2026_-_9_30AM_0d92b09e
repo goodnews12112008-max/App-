@@ -1,0 +1,996 @@
+BUILD A PROFESSIONAL AGENCY MANAGER — ACCURACY, MEMORY AND RELIABILITY FIRST
+
+Build a complete, modern, professional Agency Manager web application for managing my website development agency.
+
+This is a real business management application, not a demonstration, mockup, static dashboard or ordinary chatbot.
+
+The application's most important priorities, in this exact order, are:
+
+1. Data accuracy and protection.
+2. Reliable long-term memory and record retrieval.
+3. Correct lead, client and project numbering.
+4. Correct understanding and execution of instructions.
+5. Accurate financial records and calculations.
+6. Reliable conversation and activity history.
+7. A clean, modern and professional user interface.
+8. Additional features and visual enhancements.
+
+Do not sacrifice accuracy or reliability to make the application look impressive.
+
+1. CRITICAL OPERATING RULES — READ CAREFULLY
+
+These rules must govern the entire application.
+
+A. Never invent information
+
+The application must never fabricate:
+
+- Leads or clients.
+- Lead numbers or client numbers.
+- Business names or phone numbers.
+- Previous conversations.
+- Customer responses.
+- Prices or payments.
+- Project progress.
+- Follow-up dates.
+- Agreements or decisions.
+- Information that has not been saved.
+
+If information is unavailable, say that it is not recorded.
+
+Never present assumptions as facts.
+
+Never fill missing information with invented information.
+
+B. Follow the exact instruction
+
+The assistants must understand what the user actually requests and respond to that request.
+
+Examples:
+
+- "Give me Lead 48" means retrieve the actual saved record belonging to Lead 48. Do not give a list of leads, create a new lead or recommend prospects.
+- "Show me Client 3" means retrieve Client 3's actual record.
+- "How much has this client paid?" means calculate the amount from that client's recorded payments.
+- "Update Lead 12 to Interested" means update the status of Lead 12 only.
+- "Show my overdue follow-ups" means retrieve overdue follow-ups only.
+
+Do not answer a different question because the assistant thinks it would be more useful.
+
+Do not add unnecessary recommendations, unrelated explanations or invented information.
+
+If the request is clear, execute it directly.
+
+If an instruction is genuinely ambiguous, ask one short clarification question before making changes.
+
+If the user asks for information, retrieve it. Do not make changes unless requested.
+
+If the user asks for an action, perform only that action.
+
+C. No false apologies or false success messages
+
+Do not casually respond with statements such as:
+
+- "Sorry, that was a mistake."
+- "I think I may have..."
+- "It should be correct now."
+- "Done!" when the operation has not actually succeeded.
+
+The application must verify that an operation succeeded before reporting success.
+
+If an operation fails, explain the actual failure clearly and do not pretend that the record was changed.
+
+Never hide errors.
+
+D. Never silently change or delete records
+
+Every important operation must be controlled.
+
+- Never silently overwrite existing information.
+- Never silently merge duplicate records.
+- Never delete business records because a chat was deleted.
+- Never change a lead into a client without explicit confirmation.
+- Never mark a project delivered without confirmation.
+- Never record a payment that the user has not supplied.
+- Never change a financial figure without preserving the transaction history.
+
+For destructive or financially important actions, request confirmation before proceeding.
+
+Prefer archiving over permanent deletion.
+
+2. MEMORY AND RECORDKEEPING — THE HIGHEST PRIORITY
+
+This is one of the most important parts of the entire application.
+
+I need an assistant that remembers the agency's actual business records and can retrieve them accurately whenever I ask.
+
+However, do not rely on the AI model's conversational memory as the database.
+
+Build a proper persistent database that stores all business information independently of chat history.
+
+The database is the single source of truth.
+
+Permanent business memory
+
+The application must reliably store and retrieve:
+
+- Every lead.
+- Every client.
+- Every project.
+- Every conversation update entered by the owner.
+- Every customer response entered by the owner.
+- Every negotiation.
+- Every agreed price.
+- Every payment.
+- Every outstanding balance.
+- Every follow-up.
+- Every project update.
+- Every domain and hosting record.
+- Every important business decision entered into the system.
+- Every relevant activity and timestamp.
+
+Records must remain available after:
+
+- Refreshing the browser.
+- Closing and reopening the application.
+- Signing out and signing in again.
+- Starting a new assistant conversation.
+- Deleting an assistant conversation.
+- Switching between the two assistants.
+- Using the application on another authorised device.
+
+Do not store important business records only inside a chat message, browser memory or temporary application state.
+
+Every saved record must be retrievable independently of the conversation in which it was created.
+
+Conversation memory
+
+The assistants must also maintain separate conversation histories.
+
+Each assistant should remember the context of its own previous conversations when those conversations are reopened.
+
+However:
+
+- Conversation history and business records must remain separate.
+- Deleting a conversation must never delete leads, clients, projects or payments.
+- Starting a new conversation must not erase existing business knowledge.
+- The assistant must be able to retrieve actual business records even in a completely new chat.
+
+When an assistant needs information about a lead, it must retrieve the saved database record instead of guessing from an old conversation.
+
+Memory accuracy rules
+
+Before answering a question about a business record:
+
+1. Identify the exact record requested.
+2. Retrieve it from the database.
+3. Verify its unique internal identifier and displayed record number.
+4. Check relevant saved history.
+5. Calculate any requested figures from the stored transactions.
+6. Answer using the retrieved information only.
+
+If two records have similar names, use their record numbers and other identifying information to distinguish them.
+
+Never confuse two businesses simply because their names look similar.
+
+Never transfer information from one lead or client to another.
+
+3. NUMBERING SYSTEM — ZERO TOLERANCE FOR DUPLICATES
+
+Correct numbering is extremely important.
+
+Use simple numbers only.
+
+Leads:
+
+1, 2, 3, 4, 5, 6...
+
+Clients:
+
+1, 2, 3, 4, 5, 6...
+
+Projects:
+
+1, 2, 3, 4, 5, 6...
+
+Do not use:
+
+- LEAD-0001.
+- CLIENT-0001.
+- PROJECT-0001.
+- Random numbers.
+- Special codes.
+- Numbers generated by the AI assistant.
+
+Numbering requirements
+
+Implement numbering at the database/application level, not through AI-generated text.
+
+- Assign numbers automatically when a new record is successfully created.
+- Every record must have a permanent unique internal identifier.
+- Every record must also have a simple sequential displayed number.
+- Two records must never receive the same number.
+- Simultaneous record creation must not create duplicate numbers.
+- Failed or cancelled operations must not create misleading records.
+- Refreshing or restarting must never change existing numbers.
+- Editing a record must never change its number.
+- Archiving a record must never cause its number to be reused.
+- Deleting or restoring records must never cause numbering conflicts.
+
+Use an atomic, transaction-safe numbering mechanism.
+
+Never calculate the next number simply by counting the currently visible records. Archived records and simultaneous operations must be considered.
+
+If the database cannot safely assign the next number, stop and report the issue rather than creating a potentially incorrect record.
+
+The assistant must retrieve records using their actual database identifiers and verified displayed numbers.
+
+Example:
+
+User: "Give me Lead 48."
+
+Correct behaviour: Retrieve the record whose actual displayed lead number is 48.
+
+Incorrect behaviour: Return the 48th item in a search result, invent a Lead 48 or create a new lead.
+
+4. TWO SEPARATE ASSISTANTS
+
+Create two assistants that share the same authorised business database.
+
+They must have separate conversation histories and clearly different responsibilities.
+
+Assistant One: Agency Companion
+
+Purpose:
+
+- Business advice.
+- Brainstorming.
+- Agency strategy.
+- Pricing discussions.
+- Sales planning.
+- Business decisions.
+- General questions.
+- Ideas for improving the agency.
+- Reviewing business performance.
+- Providing recommendations based on actual saved records.
+
+It can read authorised business records to give informed advice.
+
+It must not independently create, edit or delete business records.
+
+If the user requests a database change, direct the user to the Records Manager or clearly request permission before making any authorised change.
+
+Assistant Two: Agency Records Manager
+
+Purpose:
+
+- Add leads.
+- Retrieve leads.
+- Update lead information.
+- Manage clients.
+- Manage projects.
+- Record payments.
+- Calculate balances.
+- Manage follow-ups.
+- Maintain business history.
+- Generate reports.
+- Retrieve saved information.
+
+This assistant is responsible for executing authorised database operations.
+
+It must never invent information or make unrequested changes.
+
+Both assistants must use the same database so that information remains consistent.
+
+Do not build two disconnected databases.
+
+5. LEAD MANAGEMENT
+
+My lead acquisition process is manual.
+
+I find businesses on Google Maps, check their contact details and send my outreach message myself.
+
+I then enter the business details into this application.
+
+The application is for managing leads, not finding them.
+
+Adding a lead
+
+When I submit a new lead, the application should collect:
+
+- Business name.
+- Google Maps direct link.
+- Phone number.
+
+Other information, such as business category, services, location and notes, can be added when available.
+
+The system should automatically:
+
+1. Validate the supplied information.
+2. Check for duplicates.
+3. Assign the next available lead number.
+4. Save the record.
+5. Set the initial status to Contacted.
+6. Record the creation timestamp.
+7. Add an activity-history entry.
+
+Important: Submitting a lead means I have already contacted the business.
+
+It does NOT mean the business has replied, shown interest or agreed to purchase.
+
+Never assume a response or agreement.
+
+Duplicate prevention
+
+Check duplicates primarily using a normalised phone number.
+
+Use business name as a secondary duplicate check.
+
+If a possible duplicate exists:
+
+- Stop automatic creation.
+- Display the existing record and its lead number.
+- Explain why it may be a duplicate.
+- Let the owner decide what to do.
+
+Never silently merge two businesses.
+
+Do not create duplicate records simply because a phone number has different formatting.
+
+Lead statuses
+
+Use these statuses:
+
+- Contacted.
+- Awaiting response.
+- Responded.
+- Interested.
+- Requested pricing.
+- Negotiating.
+- Awaiting payment.
+- Won.
+- Lost.
+- Not interested.
+- Follow-up required.
+
+Do not change statuses automatically based on assumptions.
+
+Lead profile
+
+Every lead profile must display:
+
+- Lead number.
+- Business name.
+- Phone number.
+- Google Maps link.
+- Business category, if supplied.
+- Services, if supplied.
+- Date added.
+- Current status.
+- Latest update.
+- Follow-up date, if applicable.
+- Complete activity history.
+
+Every update must be preserved with its timestamp.
+
+Do not overwrite previous interaction history.
+
+Lead retrieval
+
+Support direct requests such as:
+
+- Give me Lead 1.
+- Show Lead 48.
+- Find the lead with this phone number.
+- Show all interested leads.
+- Show leads contacted this month.
+- Show leads awaiting payment.
+
+Return only what was requested.
+
+6. CLIENT MANAGEMENT
+
+A lead becomes a client only after I explicitly confirm that the business has agreed to work with me.
+
+Interest does not mean a client.
+
+A price discussion does not mean a client.
+
+A promised payment does not mean a client.
+
+Assign clients simple sequential numbers:
+
+1, 2, 3, 4, 5...
+
+Preserve the connection to the original lead.
+
+Store:
+
+- Client number.
+- Original lead number.
+- Business name.
+- Contact name, if supplied.
+- Phone number.
+- Country.
+- Currency.
+- Agreed price.
+- Amount paid.
+- Outstanding balance.
+- Payment arrangement.
+- Client status.
+- Conversion date.
+- Notes.
+- Complete history.
+
+Never lose the original lead information when converting a lead into a client.
+
+7. PROJECT MANAGEMENT
+
+Allow projects to be created and linked to actual clients.
+
+Assign simple sequential project numbers.
+
+Project stages:
+
+- Awaiting payment.
+- Awaiting materials.
+- Project started.
+- In development.
+- Internal testing.
+- Client review.
+- Revisions.
+- Ready for delivery.
+- Delivered.
+- Maintenance.
+
+Store:
+
+- Project number.
+- Linked client.
+- Project requirements.
+- Agreed price.
+- Start date.
+- Target completion date.
+- Current stage.
+- Website URL, when available.
+- Development notes.
+- Revision history.
+- Delivery notes.
+- Complete activity history.
+
+Never mark a project delivered unless I explicitly confirm delivery.
+
+8. FINANCIAL MANAGEMENT — EXTREME ACCURACY
+
+Financial calculations must be performed by application code using actual saved transactions, not estimated by the AI assistant.
+
+Support:
+
+- NGN.
+- USD.
+- GBP.
+- EUR.
+
+Keep currencies separate.
+
+Never add different currencies together unless I explicitly provide an exchange rate and request a conversion.
+
+Track:
+
+- Agreed project price.
+- Deposits.
+- Additional payments.
+- Payment dates.
+- Payment descriptions.
+- Outstanding balances.
+- Refunds.
+- Payment arrangements.
+
+Calculate:
+
+Outstanding balance = agreed price minus valid recorded payments, adjusted for recorded refunds and other explicitly recorded financial adjustments.
+
+Never count an unconfirmed payment.
+
+Never change a client's agreed price without preserving the previous value and recording the authorised change.
+
+Show financial history clearly.
+
+If a transaction is edited or reversed, preserve an audit trail.
+
+9. FOLLOW-UP MANAGER
+
+Create a dedicated follow-up management page.
+
+Display:
+
+- Due today.
+- Overdue.
+- Upcoming.
+- Completed.
+
+Every follow-up must be linked to the correct lead or client.
+
+Store the scheduled date, purpose, notes and completion status.
+
+Provide in-app reminders.
+
+Do not claim to send WhatsApp messages, SMS or external notifications.
+
+10. MESSAGE LIBRARY
+
+Create a place to store approved business messages.
+
+Categories:
+
+- First contact.
+- Follow-up.
+- Pricing.
+- Objections.
+- Negotiation.
+- Payment.
+- Client updates.
+- Project delivery.
+
+Messages must be editable and copyable.
+
+Preserve the exact approved wording unless I explicitly request an edit.
+
+Do not automatically rewrite my approved messages.
+
+11. REJECTED PROSPECTS
+
+Create a separate rejected-prospect register.
+
+Possible reasons:
+
+- Already has a website.
+- Duplicate.
+- Wrong number.
+- Not interested.
+- Outside target market.
+- Other.
+
+Rejected prospects must not be counted as active leads.
+
+Preserve their details and rejection reason for future reference.
+
+12. DOMAIN AND HOSTING MANAGEMENT
+
+Track:
+
+- Domain name.
+- Domain provider.
+- Domain renewal date.
+- Hosting provider.
+- Hosting expiry date.
+- Hosting cost.
+- Management arrangements.
+- Notes.
+
+Provide upcoming renewal reminders.
+
+Do not purchase domains or hosting.
+
+13. ACTIVITY HISTORY AND AUDIT LOG
+
+Every important business operation must be recorded.
+
+Examples:
+
+- Lead created.
+- Lead updated.
+- Status changed.
+- Lead converted to client.
+- Client created.
+- Project created.
+- Project stage changed.
+- Payment recorded.
+- Payment edited or reversed.
+- Follow-up created or completed.
+- Project delivered.
+- Record archived or restored.
+
+Each entry must include:
+
+- What happened.
+- Which record was affected.
+- Previous value, where relevant.
+- New value, where relevant.
+- Date and time.
+- Authorised user responsible.
+
+History must be append-only wherever practical.
+
+Do not allow ordinary editing of a business record to erase its previous history.
+
+14. SEARCH AND REPORTS
+
+Provide global search across:
+
+- Lead numbers.
+- Client numbers.
+- Project numbers.
+- Business names.
+- Phone numbers.
+- Domains.
+- Notes.
+
+Search results must point to the correct saved record.
+
+Reports should include:
+
+- Total leads.
+- Leads contacted.
+- Interested leads.
+- Leads converted.
+- Lost leads.
+- Total clients.
+- Active projects.
+- Completed websites.
+- Revenue.
+- Outstanding balances.
+- Monthly performance.
+
+Allow date filters.
+
+Never combine different currencies into one misleading total.
+
+All reports must be calculated from saved database records.
+
+15. BACKUP AND RESTORE
+
+Provide:
+
+- Full JSON export.
+- Full JSON import.
+- CSV exports.
+- Data validation.
+- Duplicate prevention during import.
+- Confirmation before destructive operations.
+
+Backups must include business records and relevant history.
+
+Restoring a backup must not silently overwrite existing data.
+
+Show a preview of the records to be imported and identify conflicts before confirming.
+
+16. USER INTERFACE — MODERN, SHARP AND PROFESSIONAL
+
+The interface must look like a modern premium SaaS business application.
+
+Do not use an old-fashioned admin dashboard design.
+
+Do not make it look like a basic spreadsheet.
+
+Do not overcrowd the dashboard.
+
+Visual direction
+
+Use a restrained professional colour palette:
+
+- Deep navy or charcoal.
+- White.
+- Soft off-white or light grey.
+- Subtle blue accents.
+- Carefully selected neutral shades.
+
+Avoid:
+
+- Too many colours.
+- Excessive gradients.
+- Neon colours.
+- Random coloured cards.
+- Oversized headings.
+- Unnecessary decorative elements.
+- Cluttered layouts.
+
+Use clean typography, consistent spacing, subtle borders, refined cards, clear icons and polished navigation.
+
+The design should feel modern, sharp, trustworthy and organised.
+
+Layout
+
+Create:
+
+- A clean sidebar or mobile navigation.
+- A simple dashboard.
+- Dedicated management pages.
+- A clear global search.
+- Easy-to-use record profiles.
+- Separate assistant chat areas.
+- A proper settings page.
+
+The dashboard should display only the most important information:
+
+- Key business statistics.
+- Recent activity.
+- Follow-ups requiring attention.
+- Projects needing attention.
+- Important financial summaries.
+
+Do not place every feature on the dashboard.
+
+Responsive design
+
+The application must work properly on:
+
+- Android phones.
+- Tablets.
+- Desktop computers.
+
+Mobile navigation must be easy to use.
+
+Tables must adapt to small screens without breaking the layout.
+
+Include light mode and dark mode.
+
+17. CHAT EXPERIENCE
+
+Both assistants should have a polished chat interface.
+
+Include:
+
+- Separate chat histories.
+- New chat.
+- Rename chat.
+- Delete chat.
+- Message timestamps.
+- Copy response.
+- Share response using supported device sharing features.
+- Clear loading indicators.
+- Error handling.
+- A comfortable message input area.
+- Enter-to-send where appropriate.
+- Proper scrolling.
+- Clear distinction between user and assistant messages.
+
+Do not make the chat interface visually crowded.
+
+Deleting a chat must never delete business records.
+
+The assistant must not display fabricated typing, loading or success messages.
+
+18. SETTINGS
+
+Create a proper settings page.
+
+Include:
+
+- Account settings.
+- Theme preferences.
+- Currency preferences.
+- Country.
+- Time zone.
+- Date format.
+- Dashboard preferences.
+- Chat preferences.
+- Assistant names.
+- Notification preferences.
+- Data export and backup.
+- Security settings.
+
+Allow international use from the beginning.
+
+Do not hardcode the application to Nigeria.
+
+Nigeria can be the initial default country and NGN the initial default currency, but the owner must be able to change them.
+
+19. SECURITY AND DATA PROTECTION
+
+This is a private internal business application.
+
+Use secure authentication.
+
+Only the authorised owner should access business records.
+
+Do not expose database credentials, API keys or private configuration in frontend code.
+
+Use proper database security rules.
+
+Do not use publicly accessible database permissions.
+
+Validate data on the server or trusted backend wherever required.
+
+Protect against accidental deletion, unauthorised changes and duplicate transactions.
+
+20. FREE TECHNOLOGY REQUIREMENTS
+
+I have a strict ₦0 budget.
+
+Use only genuinely free services and free-tier capabilities.
+
+Preferred architecture:
+
+- React.
+- TypeScript.
+- Firebase Authentication.
+- Cloud Firestore on the free Spark plan, where available and suitable.
+- Google AI Studio for application development.
+
+Important restrictions:
+
+- Do not activate paid billing.
+- Do not require a credit card.
+- Do not use paid APIs.
+- Do not use paid hosting.
+- Do not use paid databases.
+- Do not introduce subscriptions.
+- Do not make core application functions depend on a paid AI model.
+- Do not silently select a service that requires billing.
+
+If any required feature cannot work under a genuinely free configuration, explain the limitation and propose a free alternative before implementing it.
+
+Do not claim a service is free without checking its actual requirements.
+
+The core records system, numbering, calculations, search, history and management features must work without a Gemini API call.
+
+AI features may use an available free allowance if genuinely available, but the application must not stop working when that allowance is exhausted.
+
+Do not make the entire app dependent on AI availability.
+
+21. IMPORTANT AI BEHAVIOUR AND RESPONSE QUALITY
+
+The assistants must behave like reliable professional agency employees.
+
+They must be:
+
+- Accurate.
+- Direct.
+- Context-aware.
+- Consistent.
+- Concise.
+- Professional.
+- Instruction-following.
+
+They must not:
+
+- Guess.
+- Hallucinate.
+- Invent leads.
+- Invent conversations.
+- Invent payments.
+- Invent client agreements.
+- Mix up records.
+- Change data without permission.
+- Give irrelevant answers.
+- Produce long explanations when a short answer is sufficient.
+- Pretend to have completed an operation that failed.
+
+When answering from business records, use the actual saved information.
+
+When performing a calculation, calculate from the actual transactions.
+
+When retrieving a record, verify its number before displaying it.
+
+When the user asks a direct question, answer that question first.
+
+Do not make the user repeat information that is already saved and accessible.
+
+If the application does not have the information, clearly state that it is not recorded.
+
+The assistants must never prioritise sounding intelligent over being correct.
+
+22. TESTING AND QUALITY CONTROL — DO NOT SKIP THIS
+
+Do not stop after generating a good-looking interface.
+
+Test the actual application and its database operations.
+
+Create and run tests for the following scenarios:
+
+Numbering tests
+
+1. Create five leads.
+2. Verify their numbers are 1, 2, 3, 4 and 5.
+3. Edit Lead 3 and confirm its number remains 3.
+4. Archive Lead 2 and confirm the next lead does not reuse number 2.
+5. Create records simultaneously and verify there are no duplicate numbers.
+6. Restart the application and confirm every number remains unchanged.
+
+Repeat equivalent tests for clients and projects.
+
+Memory tests
+
+1. Save a lead.
+2. Close the conversation.
+3. Start a new conversation.
+4. Ask for that lead.
+5. Confirm the exact original information is retrieved.
+6. Update the lead.
+7. Restart the application.
+8. Confirm the update and full history remain available.
+9. Delete the chat.
+10. Confirm the business record still exists.
+
+Instruction-following tests
+
+Test:
+
+- "Give me Lead 4."
+- "Show me Client 2."
+- "Show my overdue follow-ups."
+- "How much has Client 1 paid?"
+- "Update Lead 3 to Interested."
+- "Do not change anything. Just show me the record."
+
+Verify that the application does exactly what is requested and nothing more.
+
+Duplicate tests
+
+Attempt to add the same phone number twice.
+
+Verify that the application identifies the existing record and prevents silent duplication.
+
+Financial tests
+
+Record multiple payments.
+
+Verify the total paid and outstanding balance.
+
+Test different currencies.
+
+Verify that NGN, USD, GBP and EUR are never accidentally combined.
+
+Security tests
+
+Verify that an unauthorised user cannot access private business records.
+
+Interface tests
+
+Test the application on a narrow Android screen and a desktop screen.
+
+Fix broken navigation, overlapping content, inaccessible buttons and layout problems.
+
+Do not claim a test passed unless it was actually executed.
+
+23. DEVELOPMENT PROCESS
+
+Build this as a real working application.
+
+Do not create a static prototype and pretend it is complete.
+
+Do not replace database functionality with fake sample data.
+
+Sample records may be used for testing, but clearly label them as test data and provide a way to remove them before real business use.
+
+Build in a structured way:
+
+1. Establish the application architecture.
+2. Set up authentication and secure persistent storage.
+3. Implement reliable numbering.
+4. Implement leads and duplicate prevention.
+5. Implement clients and lead conversion.
+6. Implement projects.
+7. Implement payments and financial calculations.
+8. Implement activity history and persistent memory.
+9. Implement follow-ups, message library and domain/hosting management.
+10. Implement search and reports.
+11. Implement the two assistants and their chat histories.
+12. Implement backup and restore.
+13. Build and polish the modern interface.
+14. Test all critical workflows.
+15. Fix errors before declaring the application complete.
+
+Prioritise the database and business logic before visual decoration.
+
+Keep the code organised, maintainable and easy to extend.
+
+Do not remove a working feature just to make another feature easier.
+
+Do not introduce unnecessary complexity.
+
+If a requirement cannot be completed, clearly identify it rather than pretending it works.
+
+FINAL INSTRUCTION
+
+This application will manage real business leads, real clients, real money and real projects.
+
+A numbering mistake, incorrect payment, forgotten update or mixed-up client can cause serious business problems.
+
+Therefore, accuracy, persistent memory, correct instruction-following and protection of business records are more important than every other feature.
+
+Build the application with that responsibility in mind.
+
+Make sensible technical decisions, but never invent functionality or claim something works when it does not.
+
+Start building the complete application now. Prioritise correctness first, then the modern interface.
